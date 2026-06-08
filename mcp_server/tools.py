@@ -1,3 +1,21 @@
+import inspect
+
+_TYPE_MAP = {str: "string", int: "integer", float: "number", bool: "boolean"}
+
+
+def get_tool_schema(fn) -> dict:
+    hints = fn.__annotations__
+    sig = inspect.signature(fn)
+    properties = {}
+    required = []
+    for param_name, param in sig.parameters.items():
+        json_type = _TYPE_MAP.get(hints.get(param_name), "string")
+        properties[param_name] = {"type": json_type}
+        if param.default is inspect.Parameter.empty:
+            required.append(param_name)
+    return {"type": "object", "properties": properties, "required": required}
+
+
 def get_weather(city: str) -> str:
     """Get the current weather for a city. Input: city (str)."""
     # stub replace with real implementation

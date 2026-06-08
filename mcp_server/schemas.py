@@ -1,11 +1,15 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 from typing import Any
 
-class ToolCallRequest(BaseModel):
-    tool_name: str = Field(..., min_length=1,max_length=64,description="The name of the tool to call")
-    inputs: dict[str, Any] = Field(default_factory=dict)
 
-class ToolCallResponse(BaseModel):
-    tool_name: str = Field(..., min_length=1,max_length=64,description="The name of the tool called")
-    result: Any = Field(..., description="The result of the tool call")
-    error: str | None = None
+class JsonRpcError(BaseModel):
+    code: int
+    message: str
+    data: Any = None
+
+
+class JsonRpcResponse(BaseModel):
+    jsonrpc: str = "2.0"
+    id: int | str | None = None
+    result: Any = None
+    error: JsonRpcError | None = None
